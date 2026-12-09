@@ -36,6 +36,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest
@@ -97,6 +98,13 @@ class SecurityConfigTest {
                     .andExpect(r -> assertThat(r.getResponse().getStatus()).isNotIn(401, 403));
         }
 
+        @Test
+        void raizRedirecionaParaADocumentacao() throws Exception {
+            mvc.perform(get("/"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/swagger-ui/index.html"));
+        }
+
         @ParameterizedTest
         @CsvSource({
                 "GET, /produtos/listar",
@@ -108,7 +116,8 @@ class SecurityConfigTest {
                 "POST, /vendas/cadastrar",
                 "GET, /usuarios",
                 "GET, /usuarios/1",
-                "GET, /rota-inexistente"
+                "GET, /rota-inexistente",
+                "POST, /"
         })
         void recebe401NoResto(String metodo, String rota) throws Exception {
             mvc.perform(req(metodo, rota)).andExpect(status().isUnauthorized());
